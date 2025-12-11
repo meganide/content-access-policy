@@ -1,0 +1,231 @@
+name: Content Access Policy
+options:
+  resolutionStrategy: any-allow
+roles:
+  # ===== ADMIN ROLE =====
+  - name: Backstage Admins
+    members:
+      - group:default/backstage-admins
+    permissions:
+      - match: '*'
+        decision: allow
+
+  # ===== SOUNDCHECK PERMISSIONS (for all users) =====
+  - name: Soundcheck Access
+    members: '*'
+    permissions:
+      - match:
+          name: soundcheck.techHealth.read
+        decision: allow
+      - match:
+          name: soundcheck.collector.read
+        decision: allow
+      - match:
+          actions:
+            - read
+          resourceType: soundcheck-campaign
+        decision: allow
+      - match:
+          actions:
+            - read
+          resourceType: soundcheck-track
+        decision: allow
+      - match:
+          actions:
+            - read
+          resourceType: soundcheck-check
+        decision: allow
+
+  # ===== TEAM-SPECIFIC ROLES =====
+  - name: CIT Deep Vision Team
+    members:
+      - group:default/deep-vision
+    permissions:
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - read
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: HAS_METADATA
+            params:
+              key: namespace
+              value: cit-deep-vision
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - update
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: IS_ENTITY_OWNER
+            params:
+              claims:
+                - ':backstageUser'
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - delete
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: IS_ENTITY_OWNER
+            params:
+              claims:
+                - ':backstageUser'
+
+  - name: SMT DCS Team
+    members:
+      - group:default/smt-dcs
+    permissions:
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - read
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: HAS_METADATA
+            params:
+              key: namespace
+              value: smt-dcs
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - update
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: IS_ENTITY_OWNER
+            params:
+              claims:
+                - ':backstageUser'
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - delete
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: IS_ENTITY_OWNER
+            params:
+              claims:
+                - ':backstageUser'
+
+  - name: ZDP AI Accelerator Team
+    members:
+      - group:default/zdp-ai-aiaccelerator
+    permissions:
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - read
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: IS_ENTITY_OWNER
+            params:
+              claims:
+                - ':backstageUser'
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - update
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: IS_ENTITY_OWNER
+            params:
+              claims:
+                - ':backstageUser'
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - delete
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: IS_ENTITY_OWNER
+            params:
+              claims:
+                - ':backstageUser'
+
+  # ===== PUBLIC TAG OVERRIDE =====
+  - name: Public Tagged Entities
+    members: '*'
+    permissions:
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - read
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: HAS_METADATA
+            params:
+              key: tags
+              value: public
+
+  # ===== GENERAL USER ROLE =====
+  - name: Standard Catalog Access
+    members: '*'
+    permissions:
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - read
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            allOf:
+              - not:
+                  rule: HAS_METADATA
+                  params:
+                    key: namespace
+                    value: cit-deep-vision
+              - not:
+                  rule: HAS_METADATA
+                  params:
+                    key: namespace
+                    value: smt-dcs
+              - not:
+                  rule: HAS_SPEC
+                  params:
+                    key: owner
+                    value: group:default/zdp-ai-aiaccelerator
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - update
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: IS_ENTITY_OWNER
+            params:
+              claims:
+                - ':backstageUser'
+      - match:
+          resourceType: catalog-entity
+          actions:
+            - delete
+        decision:
+          resourceType: catalog-entity
+          pluginId: catalog
+          conditions:
+            rule: IS_ENTITY_OWNER
+            params:
+              claims:
+                - ':backstageUser'
